@@ -60,6 +60,8 @@ jobs:
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.push_img.outputs.digest }}
     permissions:
       contents: read
       packages: write
@@ -113,3 +115,27 @@ jobs:
           echo "Image publiée avec digest : $DIGEST"
           echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
         id: push_img
+
+  deploy:
+    needs: [test, publish]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy to preprod over SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          port: ${{ secrets.SSH_PORT }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            set -euo pipefail
+            mkdir -p ~/app-deploy
+            cat << EOF > ~/app-deploy/deploy.sh
+            $(cat deploy.sh)
+            EOF
+            chmod +x ~/app-deploy/deploy.sh
+            ~/app-deploy/deploy.sh "${{ needs.publish.outputs.digest }}" "2.0.0"
