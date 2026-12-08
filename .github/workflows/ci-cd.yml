@@ -140,6 +140,7 @@ jobs:
           source: "deploy.sh"
           target: "~/app-deploy"
 
+
       - name: Run deploy.sh over SSH
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -150,4 +151,4 @@ jobs:
           script: |
             set -euo pipefail
             chmod +x ~/app-deploy/deploy.sh/deploy.sh 2>/dev/null || chmod +x ~/app-deploy/deploy.sh
-            ~/app-deploy/deploy.sh "${{ needs.publish.outputs.digest }}" "${{ steps.get_version.outputs.version }}"
+            SIMULATE_FAIL=1 ~/app-deploy/deploy.sh "${{ needs.publish.outputs.digest }}" "${{ steps.get_version.outputs.version }}"
