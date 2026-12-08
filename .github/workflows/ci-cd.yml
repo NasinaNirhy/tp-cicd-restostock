@@ -124,6 +124,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Get app version
+        id: get_version
+        run: |
+          APP_VER=$(python3 -c 'import re; m=re.search(r"CURRENT_VERSION\s*=\s*[\"'\'']([^\"'\'']+)[\"'\'']", open("app.py").read()); print(m.group(1) if m else "2.0.0")')
+          echo "version=${APP_VER}" >> $GITHUB_OUTPUT
+
       - name: Copy deploy.sh to preprod VM
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -144,4 +150,4 @@ jobs:
           script: |
             set -euo pipefail
             chmod +x ~/app-deploy/deploy.sh/deploy.sh 2>/dev/null || chmod +x ~/app-deploy/deploy.sh
-            ~/app-deploy/deploy.sh "${{ needs.publish.outputs.digest }}" "2.0.0"
+            ~/app-deploy/deploy.sh "${{ needs.publish.outputs.digest }}" "${{ steps.get_version.outputs.version }}"
