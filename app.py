@@ -5,7 +5,7 @@ import os
 
 app = Flask(__name__)
 
-CURRENT_VERSION = "2.0.0"
+CURRENT_VERSION = "2.1.0"
 
 # Données enrichies pour Resto Manager
 inventory = [
