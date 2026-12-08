@@ -108,13 +108,13 @@ jobs:
           docker rm app-publish-check
 
       - name: Publier l'image et enregistrer le digest
+        id: push_img
         run: |
           docker push "${{ steps.meta.outputs.image }}"
           docker push "${{ steps.meta.outputs.latest }}"
           DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' "${{ steps.meta.outputs.image }}")
           echo "Image publiée avec digest : $DIGEST"
           echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
-        id: push_img
 
   deploy:
     needs: [test, publish]
@@ -139,7 +139,6 @@ jobs:
           key: ${{ secrets.SSH_KEY }}
           source: "deploy.sh"
           target: "~/app-deploy"
-
 
       - name: Run deploy.sh over SSH
         uses: appleboy/ssh-action@v1.0.3

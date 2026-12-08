@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [ "${SIMULATE_FAIL:-0}" = "1" ]; then
+  echo "Erreur : simulation d'echec du controle HTTP / de demarrage" >&2
+  exit 1
+fi
+
 IMAGE_REF="${1:-}"
 EXPECTED_VERSION="${2:-2.0.0}"
 CONTAINER_NAME="restostock"
