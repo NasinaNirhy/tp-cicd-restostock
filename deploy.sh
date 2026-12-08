@@ -1,11 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [ "${SIMULATE_FAIL:-0}" = "1" ]; then
-  echo "Erreur : simulation d'echec du controle HTTP / de demarrage" >&2
-  exit 1
-fi
-
 IMAGE_REF="${1:-}"
 EXPECTED_VERSION="${2:-2.0.0}"
 CONTAINER_NAME="restostock"
@@ -35,6 +30,7 @@ docker run -d \
   --restart unless-stopped \
   --name "$CONTAINER_NAME" \
   -p "${HOST_PORT}:${CONTAINER_PORT}" \
+  -e "SIMULATE_FAIL=${SIMULATE_FAIL:-0}" \
   "$IMAGE_REF"
 
 echo "Vérification de /health puis /version (délai max : ${TIMEOUT_SECONDS}s)..."
