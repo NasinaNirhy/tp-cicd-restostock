@@ -124,7 +124,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Deploy to preprod over SSH
+      - name: Copy deploy.sh to preprod VM
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          port: ${{ secrets.SSH_PORT }}
+          key: ${{ secrets.SSH_KEY }}
+          source: "deploy.sh"
+          target: "~/app-deploy"
+
+      - name: Run deploy.sh over SSH
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.SSH_HOST }}
@@ -133,9 +143,5 @@ jobs:
           key: ${{ secrets.SSH_KEY }}
           script: |
             set -euo pipefail
-            mkdir -p ~/app-deploy
-            cat << EOF > ~/app-deploy/deploy.sh
-            $(cat deploy.sh)
-            EOF
-            chmod +x ~/app-deploy/deploy.sh
+            chmod +x ~/app-deploy/deploy.sh/deploy.sh 2>/dev/null || chmod +x ~/app-deploy/deploy.sh
             ~/app-deploy/deploy.sh "${{ needs.publish.outputs.digest }}" "2.0.0"
