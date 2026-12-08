@@ -138,7 +138,7 @@ def index():
 # --- Routes obligatoires du TP ---
 @app.route("/health", methods=["GET"])
 def health_check():
-  return jsonify({"status": "healthy"}), 500
+  return jsonify({"status": "healthy"}), 200
 
 
 @app.route("/version", methods=["GET"])
@@ -220,5 +220,11 @@ def backup_data():
   return send_file(backup_filename, as_attachment=True)
 
 
+#if __name__ == "__main__":
+ # app.run(host="0.0.0.0", port=5000, debug=True)
+
 if __name__ == "__main__":
-  app.run(host="0.0.0.0", port=5000, debug=True)
+  import time
+
+  time.sleep(70)
+  app.run(host="0.0.0.0", port=5000)
