@@ -2,9 +2,13 @@ name: CI/CD Pipeline - Resto Stock
 
 on:
   push:
-    branches: [ "main", "feature/version-api" ]
+    branches:
+      - "main"
+      - "feature/version-api"
+      - "feat/**"
   pull_request:
-    branches: [ "main", "feature/version-api" ]
+    branches:
+      - "main"
 
 jobs:
   test:
@@ -28,3 +32,26 @@ jobs:
       - name: Exécution des tests automatisés (Pytest)
         run: |
           python -m pytest -q
+
+      - name: Construire et tester le conteneur Docker
+        run: |
+          docker build -t application-tp:local .
+          docker run -d --name application-tp-local -p 8080:5000 application-tp:local
+
+          timeout=60
+          elapsed=0
+          until curl -fsS http://localhost:8080/health > /dev/null; do
+            if [ "$elapsed" -ge "$timeout" ]; then
+              echo "Erreur : l'application n'a pas répondu sur /health en ${timeout}s"
+              docker logs application-tp-local
+              docker rm -f application-tp-local
+              exit 1
+            fi
+            sleep 2
+            elapsed=$((elapsed + 2))
+          done
+
+          echo "Application disponible sur /health !"
+          docker logs application-tp-local
+          docker stop application-tp-local
+          docker rm application-tp-local
