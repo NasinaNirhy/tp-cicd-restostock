@@ -113,3 +113,19 @@ jobs:
           echo "Image publiée avec digest : $DIGEST"
           echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
         id: push_img
+  
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          port: ${{ secrets.SSH_PORT }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            docker pull ghcr.io/nasinanirhy/tp-cicd-restostock:latest
+            docker rm -f restostock || true
+            docker run -d --restart unless-stopped --name restostock -p 8000:8000 ghcr.io/nasinanirhy/tp-cicd-restostock:latest
