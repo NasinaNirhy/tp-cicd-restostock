@@ -5,7 +5,7 @@ import os
 
 app = Flask(__name__)
 
-CURRENT_VERSION = "2.1.0"
+CURRENT_VERSION = "9.9.9"
 
 # Données enrichies pour Resto Manager
 inventory = [
@@ -144,7 +144,6 @@ def health_check():
 @app.route("/version", methods=["GET"])
 def version_check():
   return jsonify({"version": CURRENT_VERSION}), 200
-
 
 # --- Fonctionnalités Métier ---
 @app.route("/add_product", methods=["POST"])
