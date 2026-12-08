@@ -12,7 +12,7 @@ def client():
 def test_home_page(client):
   """Vérifie que le dashboard/accueil s'affiche bien"""
   response = client.get("/")
-  assert response.status_code == 500
+  assert response.status_code == 200
   assert b"RESTO MANAGER" in response.data
 
 
