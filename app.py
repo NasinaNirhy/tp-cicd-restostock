@@ -138,7 +138,7 @@ def index():
 # --- Routes obligatoires du TP ---
 @app.route("/health", methods=["GET"])
 def health_check():
-  return jsonify({"status": "unhealthy"}), 500
+  return jsonify({"status": "healthy"}), 200
 
 
 @app.route("/version", methods=["GET"])
