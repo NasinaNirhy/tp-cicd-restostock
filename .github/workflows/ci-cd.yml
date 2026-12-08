@@ -55,3 +55,61 @@ jobs:
           docker logs application-tp-local
           docker stop application-tp-local
           docker rm application-tp-local
+
+  publish:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Récupération du code source (Checkout)
+        uses: actions/checkout@v4
+
+      - name: Normaliser le nom de l'image en minuscules
+        id: meta
+        run: |
+          OWNER_LOWER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          REPO_LOWER=$(echo "${{ github.event.repository.name }}" | tr '[:lower:]' '[:lower:]')
+          IMAGE_BASE="ghcr.io/${OWNER_LOWER}/${REPO_LOWER}"
+          echo "image=${IMAGE_BASE}:${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          echo "latest=${IMAGE_BASE}:latest" >> "$GITHUB_OUTPUT"
+
+      - name: Connexion à GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Construire et vérifier /health sur l'image versionnée
+        run: |
+          docker build -t "${{ steps.meta.outputs.image }}" -t "${{ steps.meta.outputs.latest }}" .
+          docker run -d --name app-publish-check -p 8080:5000 "${{ steps.meta.outputs.image }}"
+
+          timeout=60
+          elapsed=0
+          until curl -fsS http://localhost:8080/health > /dev/null; do
+            if [ "$elapsed" -ge "$timeout" ]; then
+              echo "Erreur : /health non disponible en ${timeout}s"
+              docker logs app-publish-check
+              docker rm -f app-publish-check
+              exit 1
+            fi
+            sleep 2
+            elapsed=$((elapsed + 2))
+          done
+
+          docker stop app-publish-check
+          docker rm app-publish-check
+
+      - name: Publier l'image et enregistrer le digest
+        run: |
+          docker push "${{ steps.meta.outputs.image }}"
+          docker push "${{ steps.meta.outputs.latest }}"
+          DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' "${{ steps.meta.outputs.image }}")
+          echo "Image publiée avec digest : $DIGEST"
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
+        id: push_img
