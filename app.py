@@ -5,7 +5,7 @@ import os
 
 app = Flask(__name__)
 
-CURRENT_VERSION = "9.9.9"
+CURRENT_VERSION = "2.1.0"
 
 # Données enrichies pour Resto Manager
 inventory = [
@@ -138,7 +138,7 @@ def index():
 # --- Routes obligatoires du TP ---
 @app.route("/health", methods=["GET"])
 def health_check():
-  return jsonify({"status": "healthy"}), 200
+  return jsonify({"status": "healthy"}), 500
 
 
 @app.route("/version", methods=["GET"])
